@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دليل تشغيل منيو Çay Karak</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Tajawal', sans-serif; 
+            background: #f5f5f5; 
+            line-height: 1.8;
+        }
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .header { 
+            background: linear-gradient(135deg, #FFCC00 0%, #E6B800 100%); 
+            padding: 40px 20px; 
+            text-align: center; 
+            border-radius: 0 0 30px 30px;
+            margin-bottom: 30px;
+        }
+        .header h1 { font-size: 2rem; margin-bottom: 10px; }
+        .step { 
+            background: white; 
+            margin-bottom: 20px; 
+            padding: 25px; 
+            border-radius: 15px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .step-number { 
+            display: inline-flex; 
+            width: 40px; 
+            height: 40px; 
+            background: #1A1A1A; 
+            color: #FFCC00; 
+            border-radius: 50%; 
+            align-items: center; 
+            justify-content: center; 
+            font-weight: 800; 
+            margin-left: 15px;
+        }
+        .step h2 { display: inline; color: #1A1A1A; }
+        .step-content { margin-top: 15px; padding-right: 55px; }
+        .btn { 
+            display: inline-block; 
+            padding: 12px 30px; 
+            background: #1A1A1A; 
+            color: #FFCC00; 
+            text-decoration: none; 
+            border-radius: 25px; 
+            font-weight: 700; 
+            margin-top: 15px;
+        }
+        .warning { 
+            background: #fff3cd; 
+            border-right: 4px solid #ffc107; 
+            padding: 15px; 
+            border-radius: 8px; 
+            margin: 15px 0;
+        }
+        .success { 
+            background: #d4edda; 
+            border-right: 4px solid #28a745; 
+            padding: 15px; 
+            border-radius: 8px; 
+            margin: 15px 0;
+        }
+        code { 
+            background: #f4f4f4; 
+            padding: 2px 8px; 
+            border-radius: 4px; 
+            font-family: monospace;
+        }
+        .qr-demo { 
+            text-align: center; 
+            padding: 30px; 
+            background: white; 
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        .qr-placeholder { 
+            width: 200px; 
+            height: 200px; 
+            background: #f0f0f0; 
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px dashed #ccc;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>📱 دليل تشغيل المنيو الإلكتروني</h1>
+    <p>Çay Karak Cafe - خطوات بسيطة للإطلاق</p>
+</div>
+
+<div class="container">
+
+    <div class="step">
+        <span class="step-number">1</span>
+        <h2>فهم كيفية عمل QR Code</h2>
+        <div class="step-content">
+            <div class="qr-demo">
+                <div class="qr-placeholder">
+                    <i class="fas fa-qrcode" style="font-size: 4rem; color: #999;"></i>
+                </div>
+                <p><strong>الزبون يفتح الكاميرا ➜ يوجه على QR ➜ ينقر الرابط ➜ يفتح المنيو</strong></p>
+                <p style="color: #666; margin-top: 10px;">لا يحتاج تحميل تطبيق! يعمل على أي هاتف</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">2</span>
+        <h2>حفظ ملف المنيو</h2>
+        <div class="step-content">
+            <div class="warning">
+                ⚠️ <strong>مهم:</strong> الملف الذي أعطيتك إياه يجب حفظه بصيغة HTML
+            </div>
+            <ol style="margin-right: 20px;">
+                <li>افتح برنامج <strong>Notepad</strong> (مفكرة) على الكمبيوتر</li>
+                <li>انسخ الكود كاملاً والصقه</li>
+                <li>File ➜ Save As</li>
+                <li>اختر اسم الملف: <code>index.html</code></li>
+                <li>اختار نوع الملف: <strong>All Files (*.*)</strong></li>
+                <li>احفظ الملف على سطح المكتب</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">3</span>
+        <h2>رفع المنيو على الإنترنت (اختر طريقة واحدة)</h2>
+        <div class="step-content">
+            
+            <h3 style="color: #754221; margin: 20px 0 10px;">🥇 الطريقة الأسهل: Netlify (5 دقائق)</h3>
+            <ol style="margin-right: 20px;">
+                <li>ادخل على الموقع: <a href="https://netlify.com" target="_blank">netlify.com</a></li>
+                <li>سجل حساب بالبريد أو Google</li>
+                <li>اسحب ملف <code>index.html</code> مباشرة للصفحة!</li>
+                <li>سيظهر لك رابط فوراً مثل: <code>https://abc123.netlify.app</code></li>
+            </ol>
+            <a href="https://netlify.com" class="btn" target="_blank">افتح Netlify الآن</a>
+
+            <h3 style="color: #754221; margin: 20px 0 10px;">🥈 الطريقة الثانية: GitHub Pages (مجاني دائم)</h3>
+            <ol style="margin-right: 20px;">
+                <li>سجل في <a href="https://github.com" target="_blank">github.com</a></li>
+                <li>أنشئ مستودع جديد (New Repository)</li>
+                <li>اسمه: <code>caykarak-menu</code></li>
+                <li>ارفع ملف <code>index.html</code></li>
+                <li>Settings ➜ Pages ➜ اختر Main branch</li>
+                <li>انتظر 5 دقائق سيظهر الرابط</li>
+            </ol>
+
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">4</span>
+        <h2>إنشاء QR Code للطباعة</h2>
+        <div class="step-content">
+            <p>بعد ما تحصل على الرابط (مثال: <code>https://abc123.netlify.app</code>)</p>
+            <ol style="margin-right: 20px;">
+                <li>ادخل على: <a href="https://www.qr-code-generator.com" target="_blank">qr-code-generator.com</a></li>
+                <li>اختر نوع: <strong>URL</strong></li>
+                <li>الصق رابط منيوك</li>
+                <li>اضغط Generate</li>
+                <li>حمل الصورة بجودة عالية (PNG)</li>
+                <li>ارسلها للمطبوعة لطباعتها على ورق لامع</li>
+            </ol>
+            <a href="https://www.qr-code-generator.com" class="btn" target="_blank">أنشئ QR Code</a>
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">5</span>
+        <h2>توزيع QR Code على الطاولات</h2>
+        <div class="step-content">
+            <div class="success">
+                ✅ <strong>أفضل الممارسات:</strong>
+                <ul style="margin-top: 10px; margin-right: 20px;">
+                    <li>اطبع QR على ورق مقوى (A6 أو A7)</li>
+                    <li>ضعه في حامل أكريليك شفاف</li>
+                    <li>ضع واحد على كل طاولة + واحد عند الكاشير</li>
+                    <li>اختبره بنفسك قبل التوزيع (امسحه بالكاميرا)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="step" style="background: #1A1A1A; color: white;">
+        <h2 style="color: #FFCC00;">🔐 معلومات تسجيل الدخول للإدارة</h2>
+        <div class="step-content">
+            <p>لدخول لوحة التحكم (إضافة منتجات، إحصائيات، إلخ):</p>
+            <ul style="margin-top: 15px; line-height: 2;">
+                <li>اضغط على زر <strong>"الإدارة"</strong> في أعلى الصفحة</li>
+                <li>كلمة المرور: <code style="background: #FFCC00; color: #1A1A1A; padding: 5px 15px; border-radius: 5px;">admin123</code></li>
+                <li>أو: <code style="background: #FFCC00; color: #1A1A1A; padding: 5px 15px; border-radius: 5px;">caykarak2024</code></li>
+            </ul>
+        </div>
+    </div>
+
+    <div style="text-align: center; padding: 40px 20px; color: #666;">
+        <p>هل تحتاج مساعدة؟ يمكنك طلب المساعدة في أي وقت</p>
+        <p style="margin-top: 10px; font-size: 0.9rem;">Çay Karak Cafe © 2024</p>
+    </div>
+
+</div>
+
+</body>
+</html>
