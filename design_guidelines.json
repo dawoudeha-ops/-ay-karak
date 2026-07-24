@@ -1,0 +1,90 @@
+{
+  "brand": "ÇAY KARAK CAFE",
+  "theme_strategy": "dark_luxury",
+  "typography": {
+    "headings": {
+      "family": "Cormorant Garamond",
+      "weights": ["400", "600", "700"],
+      "usage": "Hero text, section titles, product names. Use tracking-tight or tracking-tighter for sizes > 32px."
+    },
+    "body": {
+      "family": "Montserrat",
+      "weights": ["300", "400", "500"],
+      "usage": "Descriptions, labels, interface elements. Clean and geometric to contrast the serif."
+    },
+    "instructions": "Import via Google Fonts. Never use default generic sans (Inter/Roboto) for headings. The contrast between elegant serif and clean sans-serif defines the luxury feel."
+  },
+  "colors": {
+    "background": {
+      "DEFAULT": "#0F0A06",
+      "alt": "#1A120B",
+      "cream": "#FDFBF7"
+    },
+    "primary": {
+      "DEFAULT": "#C5A059",
+      "hover": "#D4AF37",
+      "foreground": "#0F0A06"
+    },
+    "text": {
+      "primary": "#FDFBF7",
+      "secondary": "#C7C2BC"
+    },
+    "surface": {
+      "glass": "rgba(26, 18, 11, 0.7)",
+      "solid": "#1A120B",
+      "border": "rgba(253, 251, 247, 0.1)"
+    },
+    "instructions": "Avoid generic purple/blue gradients. Use deep brown as the anchor with gold accents. Maintain high contrast."
+  },
+  "visual_enhancers": {
+    "glassmorphism": "Use backdrop-blur-xl with bg-black/40 or bg-[#1A120B]/70 for headers, sticky elements, and modal overlays. Include a delicate 1px border-white/10 for definition.",
+    "shadows": "Use soft, glowing ambient shadows tinted with gold (e.g., shadow-[0_4px_24px_rgba(197,160,89,0.15)]) for hover states on primary elements.",
+    "borders": "1px solid border-white/10 or border-[#C5A059]/20 to separate sections cleanly without heavy lines.",
+    "motion": "Use framer-motion for elegant, slow fade-ups (duration 0.8s) on scroll. Micro-interactions on buttons (scale 0.98 on tap)."
+  },
+  "layouts": {
+    "general": "RTL support is critical for Arabic. Use semantic HTML and Tailwind logical properties (e.g., ms-4 instead of ml-4, pe-4 instead of pr-4). Generous spacing (p-12, py-24). Optical alignment.",
+    "hero": "Full viewport height (100vh) with absolute positioned background image. Heavy vignette/overlay (bg-black/50) to ensure gold text pops. Centralized, dominant typography.",
+    "menu_grid": "Bento-style or masonry grid for menu categories. Ensure high quality images with consistent aspect ratios.",
+    "admin_dashboard": "Sidebar navigation. Dense, high-contrast tables. Minimal borders. Cardless layouts for data."
+  },
+  "component_guidelines": {
+    "header": "Sticky navigation, solid dark brown at the top or glassmorphism. Multi-language dropdown (EN/AR/TR). Must NOT be fully transparent over content.",
+    "product_card": "Vertical layout. Image container with overflow-hidden. Image scales 105% on hover. Gold price tag. Floating 'Order via WhatsApp' button overlay or prominent CTA.",
+    "whatsapp_float": "Fixed bottom corner (respecting RTL). Soft pulse animation on the icon.",
+    "badges": "Small, uppercase, tracking-[0.2em], text-xs. Gold background for 'Best Seller', dark brown with gold border for 'New'."
+  },
+  "images": {
+    "hero_background": {
+      "url": "https://images.unsplash.com/photo-1709548145082-04d0cde481d4?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHwxfHxsdXh1cnklMjBjYWZlJTIwaW50ZXJpb3IlMjBkYXJrJTIwd2FybXxlbnwwfHx8fDE3ODQ4NjU0OTZ8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Dimly lit luxury restaurant interior with warm tones."
+    },
+    "karak_tea": {
+      "url": "https://images.pexels.com/photos/9781945/pexels-photo-9781945.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Warm tea pouring into a clear glass mug on a coaster."
+    },
+    "yemeni_dish": {
+      "url": "https://images.unsplash.com/photo-1639664342827-2d68822c55c9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NjV8MHwxfHNlYXJjaHwzfHx5ZW1lbmklMjBmb29kJTIwdHJhZGl0aW9uYWwlMjBwbGF0ZXxlbnwwfHx8fDE3ODQ4NjU1MDl8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Large plate of traditional food on a table."
+    },
+    "chapati_wrap": {
+      "url": "https://images.pexels.com/photos/17200361/pexels-photo-17200361.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Delicious grilled wrap with fresh vegetables."
+    },
+    "cold_drink": {
+      "url": "https://images.unsplash.com/photo-1651993690908-c74df3c39d5b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA3MDR8MHwxfHNlYXJjaHwxfHxjb2xkJTIwc3VtbWVyJTIwZHJpbmslMjBoaWJpc2N1cyUyMGRhcmslMjBiYWNrZ3JvdW5kfGVufDB8fHx8MTc4NDg2NTUwOXww&ixlib=rb-4.1.0&q=85",
+      "description": "Dark atmospheric shot of a summer drink."
+    }
+  },
+  "universal_guidelines_for_main_agent": [
+    "You MUST NOT apply universal transition (e.g., transition: all). Add transitions to specific properties like transform and opacity.",
+    "Do NOT use complete transparent backgrounds for overlays, dropdowns, or sticky headers. Always use backdrop-blur and a semi-transparent color.",
+    "Ensure RTL (Right-to-Left) direction is implemented gracefully for Arabic language state. Use Tailwind logical properties (start/end) instead of physical properties (left/right).",
+    "All interactive elements MUST include a data-testid attribute.",
+    "Never use generic placeholder images; use the provided image URLs.",
+    "Use Phosphor icons or Lucide icons for UI elements.",
+    "For toasts, use Sonner.",
+    "Ensure the application behaves as a PWA (manifest, offline fallback, service worker)."
+  ],
+  "accessibility": "Ensure contrast ratio exceeds 4.5:1. Text over images must have dark overlays (min bg-black/40) or text shadows."
+}
