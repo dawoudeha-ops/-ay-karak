@@ -471,11 +471,13 @@ async def export_orders_csv(_: str = Depends(require_admin)):
 async def change_password(data: Dict[str, Any], _: str = Depends(require_admin)):
     current = data.get("current", "")
     new = data.get("new", "")
-    if current != ADMIN_PASSWORD:
+    # Mirror admin_login: DB override with env fallback
+    stored = await db.settings.find_one({"id": "admin_auth"}, {"_id": 0})
+    expected = (stored or {}).get("password") or ADMIN_PASSWORD
+    if current != expected:
         raise HTTPException(401, "Current password wrong")
     if not new or len(new) < 4:
         raise HTTPException(400, "New password too short")
-    # Store in DB (overrides env for future logins)
     await db.settings.update_one({"id": "admin_auth"}, {"$set": {"id": "admin_auth", "password": new}}, upsert=True)
     return {"ok": True}
 
@@ -538,12 +540,13 @@ async def delete_review(rid: str, _: str = Depends(require_admin)):
 @api_router.get("/settings")
 async def get_settings():
     doc = await db.settings.find_one({"id": "settings"}, {"_id": 0})
+    defaults = Settings().model_dump()
     if not doc:
-        s = Settings().model_dump()
-        await db.settings.insert_one(s)
-        doc = s
-        doc.pop("_id", None)
-    return doc
+        to_insert = dict(defaults)
+        await db.settings.insert_one(to_insert)
+        return defaults
+    # merge defaults so newly added fields are always present
+    return {**defaults, **doc}
 
 
 @api_router.put("/admin/settings")
