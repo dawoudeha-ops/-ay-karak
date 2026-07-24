@@ -208,8 +208,50 @@ function ProductsTab({ authHeaders, t, localName }) {
         <button data-testid="add-product" onClick={() => setEditing(emptyProduct())} className="btn-gold"><Plus size={16} /> {t.admin.addNew}</button>
       </div>
 
-      <div className="glass rounded-2xl overflow-hidden">
-        <table className="w-full">
+      {/* Mobile: card list */}
+      <div className="grid gap-3 md:hidden">
+        {products.map((p) => (
+          <div key={p.id} className="glass rounded-2xl p-4">
+            <div className="flex gap-3">
+              <img src={p.image} alt="" className="w-20 h-20 rounded-xl object-cover shrink-0" />
+              <div className="flex-1 min-w-0">
+                <div className="text-cream font-display text-lg truncate">{localName(p.name)}</div>
+                <div className="text-cream/50 text-xs mt-0.5 truncate">{localName(categories.find((c) => c.id === p.category_id)?.name)}</div>
+                <div className="mt-1 flex items-center gap-2 flex-wrap">
+                  <span className="text-gold font-display text-lg">{p.price} {p.currency}</span>
+                  {!p.available && <span className="badge-outline text-[9px]">HIDDEN</span>}
+                  {p.badges?.map((b) => <span key={b} className="badge-outline text-[9px]">{t.badges[b] || b}</span>)}
+                </div>
+              </div>
+            </div>
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              <button data-testid={`m-edit-${p.id}`} onClick={() => setEditing(p)} className="flex items-center justify-center gap-1 py-2 rounded-lg bg-gold text-brown-deep text-xs font-semibold">
+                <Edit size={14} /> {t.admin.edit}
+              </button>
+              <button data-testid={`m-toggle-${p.id}`} onClick={() => toggleAvailable(p)} className="flex items-center justify-center gap-1 py-2 rounded-lg border border-white/10 text-cream/80 text-xs">
+                {p.available ? <><EyeOff size={14} /> Hide</> : <><Eye size={14} /> Show</>}
+              </button>
+              <button data-testid={`m-del-${p.id}`} onClick={() => del(p)} className="flex items-center justify-center gap-1 py-2 rounded-lg border border-red-400/40 text-red-300 text-xs">
+                <Trash2 size={14} /> {t.admin.delete}
+              </button>
+              <button data-testid={`m-dup-${p.id}`} onClick={() => duplicate(p)} className="flex items-center justify-center gap-1 py-2 rounded-lg border border-white/10 text-cream/80 text-xs">
+                <Copy size={14} /> Duplicate
+              </button>
+              <button data-testid={`m-up-${p.id}`} onClick={() => move(p, "up")} className="flex items-center justify-center gap-1 py-2 rounded-lg border border-white/10 text-cream/80 text-xs">
+                <ArrowUp size={14} /> Up
+              </button>
+              <button data-testid={`m-down-${p.id}`} onClick={() => move(p, "down")} className="flex items-center justify-center gap-1 py-2 rounded-lg border border-white/10 text-cream/80 text-xs">
+                <ArrowDown size={14} /> Down
+              </button>
+            </div>
+          </div>
+        ))}
+        {products.length === 0 && <div className="text-center text-cream/50 py-8">No products yet</div>}
+      </div>
+
+      {/* Desktop: table */}
+      <div className="glass rounded-2xl overflow-x-auto hidden md:block">
+        <table className="w-full min-w-[720px]">
           <thead className="bg-black/30">
             <tr className="text-xs uppercase tracking-widest text-gold">
               <th className="text-start p-4">Img</th>
@@ -229,19 +271,20 @@ function ProductsTab({ authHeaders, t, localName }) {
                 <td className="p-3 text-gold">{p.price} {p.currency}</td>
                 <td className="p-3">
                   <div className="flex gap-1 flex-wrap">
+                    {!p.available && <span className="badge-outline text-[9px]">HIDDEN</span>}
                     {p.badges?.map((b) => <span key={b} className="badge-outline text-[9px]">{t.badges[b] || b}</span>)}
                   </div>
                 </td>
                 <td className="p-3 text-end">
-                  <div className="inline-flex gap-2">
+                  <div className="inline-flex gap-1">
                     <button data-testid={`up-${p.id}`} onClick={() => move(p, "up")} className="p-2 text-cream/70 hover:text-gold" title="Move up"><ArrowUp size={14} /></button>
                     <button data-testid={`down-${p.id}`} onClick={() => move(p, "down")} className="p-2 text-cream/70 hover:text-gold" title="Move down"><ArrowDown size={14} /></button>
                     <button data-testid={`toggle-${p.id}`} onClick={() => toggleAvailable(p)} className="p-2 text-cream/70 hover:text-gold" title={p.available ? "Hide" : "Show"}>
                       {p.available ? <Eye size={14} /> : <EyeOff size={14} />}
                     </button>
-                    <button data-testid={`edit-${p.id}`} onClick={() => setEditing(p)} className="p-2 text-cream/70 hover:text-gold"><Edit size={14} /></button>
-                    <button data-testid={`dup-${p.id}`} onClick={() => duplicate(p)} className="p-2 text-cream/70 hover:text-gold"><Copy size={14} /></button>
-                    <button data-testid={`del-${p.id}`} onClick={() => del(p)} className="p-2 text-cream/70 hover:text-red-400"><Trash2 size={14} /></button>
+                    <button data-testid={`edit-${p.id}`} onClick={() => setEditing(p)} className="px-3 py-1.5 rounded-md bg-gold text-brown-deep text-xs font-semibold inline-flex items-center gap-1" title="Edit"><Edit size={12} /> Edit</button>
+                    <button data-testid={`dup-${p.id}`} onClick={() => duplicate(p)} className="p-2 text-cream/70 hover:text-gold" title="Duplicate"><Copy size={14} /></button>
+                    <button data-testid={`del-${p.id}`} onClick={() => del(p)} className="px-3 py-1.5 rounded-md border border-red-400/40 text-red-300 text-xs inline-flex items-center gap-1" title="Delete"><Trash2 size={12} /> Delete</button>
                   </div>
                 </td>
               </tr>
@@ -251,14 +294,14 @@ function ProductsTab({ authHeaders, t, localName }) {
       </div>
 
       {editing && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-6">
-          <div className="bg-brown border border-white/10 rounded-2xl p-8 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-start md:items-center justify-center p-3 md:p-6 overflow-y-auto">
+          <div className="bg-brown border border-white/10 rounded-2xl p-5 md:p-8 w-full max-w-2xl my-6 md:my-0 md:max-h-[90vh] md:overflow-y-auto">
             <div className="flex justify-between items-center mb-6">
-              <h3 className="font-display text-2xl text-cream">{editing.id ? t.admin.edit : t.admin.addNew}</h3>
+              <h3 className="font-display text-xl md:text-2xl text-cream">{editing.id ? t.admin.edit : t.admin.addNew}</h3>
               <button data-testid="close-edit" onClick={() => setEditing(null)} className="text-cream/60"><X /></button>
             </div>
             <div className="space-y-4">
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {["en", "tr", "ar"].map((l) => (
                   <div key={l}>
                     <label className="text-xs uppercase tracking-widest text-gold">{t.admin.name} ({l})</label>
@@ -266,7 +309,7 @@ function ProductsTab({ authHeaders, t, localName }) {
                   </div>
                 ))}
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {["en", "tr", "ar"].map((l) => (
                   <div key={l}>
                     <label className="text-xs uppercase tracking-widest text-gold">{t.admin.description} ({l})</label>
@@ -274,7 +317,7 @@ function ProductsTab({ authHeaders, t, localName }) {
                   </div>
                 ))}
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs uppercase tracking-widest text-gold">{t.admin.price}</label>
                   <input type="number" value={editing.price} onChange={(e) => setEditing({ ...editing, price: parseFloat(e.target.value) || 0 })} className="mt-1 w-full bg-brown-deep border border-white/10 rounded-lg px-3 py-2 text-cream" />
