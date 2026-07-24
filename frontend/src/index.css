@@ -1,115 +1,220 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-    margin: 0;
-    font-family:
-        -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-        "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-        sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-}
-
-code {
-    font-family:
-        source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
-}
-
 @layer base {
     :root {
-        --background: 0 0% 100%;
-        --foreground: 0 0% 3.9%;
-        --card: 0 0% 100%;
-        --card-foreground: 0 0% 3.9%;
-        --popover: 0 0% 100%;
-        --popover-foreground: 0 0% 3.9%;
-        --primary: 0 0% 9%;
-        --primary-foreground: 0 0% 98%;
-        --secondary: 0 0% 96.1%;
-        --secondary-foreground: 0 0% 9%;
-        --muted: 0 0% 96.1%;
-        --muted-foreground: 0 0% 45.1%;
-        --accent: 0 0% 96.1%;
-        --accent-foreground: 0 0% 9%;
-        --destructive: 0 84.2% 60.2%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 89.8%;
-        --input: 0 0% 89.8%;
-        --ring: 0 0% 3.9%;
-        --chart-1: 12 76% 61%;
-        --chart-2: 173 58% 39%;
-        --chart-3: 197 37% 24%;
-        --chart-4: 43 74% 66%;
-        --chart-5: 27 87% 67%;
-        --radius: 0.5rem;
-    }
-    .dark {
-        --background: 0 0% 3.9%;
-        --foreground: 0 0% 98%;
-        --card: 0 0% 3.9%;
-        --card-foreground: 0 0% 98%;
-        --popover: 0 0% 3.9%;
-        --popover-foreground: 0 0% 98%;
-        --primary: 0 0% 98%;
-        --primary-foreground: 0 0% 9%;
-        --secondary: 0 0% 14.9%;
-        --secondary-foreground: 0 0% 98%;
-        --muted: 0 0% 14.9%;
-        --muted-foreground: 0 0% 63.9%;
-        --accent: 0 0% 14.9%;
-        --accent-foreground: 0 0% 98%;
-        --destructive: 0 62.8% 30.6%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 14.9%;
-        --input: 0 0% 14.9%;
-        --ring: 0 0% 83.1%;
-        --chart-1: 220 70% 50%;
-        --chart-2: 160 60% 45%;
-        --chart-3: 30 80% 55%;
-        --chart-4: 280 65% 60%;
-        --chart-5: 340 75% 55%;
+        --background: 28 45% 4%;
+        --foreground: 36 30% 96%;
+        --card: 27 42% 8%;
+        --card-foreground: 36 30% 96%;
+        --popover: 27 42% 8%;
+        --popover-foreground: 36 30% 96%;
+        --primary: 40 47% 56%;
+        --primary-foreground: 28 45% 4%;
+        --secondary: 27 30% 15%;
+        --secondary-foreground: 36 30% 96%;
+        --muted: 27 30% 15%;
+        --muted-foreground: 36 12% 72%;
+        --accent: 40 47% 56%;
+        --accent-foreground: 28 45% 4%;
+        --destructive: 0 62% 45%;
+        --destructive-foreground: 36 30% 96%;
+        --border: 40 20% 20%;
+        --input: 27 30% 15%;
+        --ring: 40 47% 56%;
+        --radius: 0.75rem;
+        --gold: #C5A059;
+        --gold-bright: #D4AF37;
+        --brown-deep: #0F0A06;
+        --brown: #1A120B;
+        --brown-warm: #241812;
+        --cream: #FDFBF7;
     }
 }
 
 @layer base {
-    * {
-        @apply border-border;
-    }
+    * { @apply border-border; }
+    html { scroll-behavior: smooth; }
     body {
-        @apply bg-background text-foreground;
+        margin: 0;
+        font-family: 'Montserrat', sans-serif;
+        background: var(--brown-deep);
+        color: var(--cream);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow-x: hidden;
+    }
+    html[dir="rtl"] body { font-family: 'Amiri', 'Cormorant Garamond', serif; }
+
+    h1, h2, h3, h4, .font-display {
+        font-family: 'Cormorant Garamond', serif;
+        letter-spacing: -0.01em;
+    }
+    html[dir="rtl"] h1,
+    html[dir="rtl"] h2,
+    html[dir="rtl"] h3,
+    html[dir="rtl"] h4,
+    html[dir="rtl"] .font-display {
+        font-family: 'Amiri', serif;
+    }
+
+    ::selection {
+        background: var(--gold);
+        color: var(--brown-deep);
     }
 }
 
-@layer base {
-    [data-debug-wrapper="true"] {
-        display: contents !important;
+@layer utilities {
+    .text-gold { color: var(--gold); }
+    .text-cream { color: var(--cream); }
+    .bg-brown { background-color: var(--brown); }
+    .bg-brown-deep { background-color: var(--brown-deep); }
+    .bg-brown-warm { background-color: var(--brown-warm); }
+    .bg-gold { background-color: var(--gold); }
+    .border-gold { border-color: var(--gold); }
+
+    .glass {
+        background: rgba(26, 18, 11, 0.7);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid rgba(253, 251, 247, 0.08);
+    }
+    .glass-strong {
+        background: rgba(15, 10, 6, 0.85);
+        backdrop-filter: blur(28px);
+        -webkit-backdrop-filter: blur(28px);
+        border: 1px solid rgba(197, 160, 89, 0.15);
     }
 
-    [data-debug-wrapper="true"] > * {
-        margin-left: inherit;
-        margin-right: inherit;
-        margin-top: inherit;
-        margin-bottom: inherit;
-        padding-left: inherit;
-        padding-right: inherit;
-        padding-top: inherit;
-        padding-bottom: inherit;
-        column-gap: inherit;
-        row-gap: inherit;
-        gap: inherit;
-        border-left-width: inherit;
-        border-right-width: inherit;
-        border-top-width: inherit;
-        border-bottom-width: inherit;
-        border-left-style: inherit;
-        border-right-style: inherit;
-        border-top-style: inherit;
-        border-bottom-style: inherit;
-        border-left-color: inherit;
-        border-right-color: inherit;
-        border-top-color: inherit;
-        border-bottom-color: inherit;
+    .gold-glow {
+        box-shadow: 0 4px 32px rgba(197, 160, 89, 0.25);
     }
+    .gold-glow-strong {
+        box-shadow: 0 8px 48px rgba(197, 160, 89, 0.4);
+    }
+
+    .grain::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.06;
+        mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.85'/%3E%3C/svg%3E");
+    }
+
+    .fade-mask-b {
+        -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+        mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+    }
+
+    .divider-gold {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--gold);
+        font-size: 0.75rem;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+    }
+    .divider-gold::before,
+    .divider-gold::after {
+        content: "";
+        display: block;
+        width: 40px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .btn-gold {
+        background: var(--gold);
+        color: var(--brown-deep);
+        padding: 0.85rem 2rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        border-radius: 999px;
+        transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .btn-gold:hover {
+        background: var(--gold-bright);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 32px rgba(197, 160, 89, 0.35);
+    }
+    .btn-ghost-gold {
+        background: transparent;
+        color: var(--gold);
+        border: 1px solid rgba(197, 160, 89, 0.5);
+        padding: 0.85rem 2rem;
+        border-radius: 999px;
+        letter-spacing: 0.05em;
+        transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .btn-ghost-gold:hover {
+        background: rgba(197, 160, 89, 0.1);
+        color: var(--gold-bright);
+    }
+
+    .badge-gold {
+        background: var(--gold);
+        color: var(--brown-deep);
+        padding: 0.25rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.65rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        font-weight: 600;
+    }
+    .badge-outline {
+        background: transparent;
+        color: var(--gold);
+        border: 1px solid rgba(197, 160, 89, 0.6);
+        padding: 0.2rem 0.7rem;
+        border-radius: 999px;
+        font-size: 0.65rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+    }
+
+    .hero-vignette {
+        background: radial-gradient(ellipse at center, transparent 20%, rgba(15,10,6,0.85) 100%),
+                    linear-gradient(to bottom, rgba(15,10,6,0.4) 0%, rgba(15,10,6,0.9) 100%);
+    }
+
+    .card-hover {
+        transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+    }
+    .card-hover:hover {
+        transform: translateY(-6px);
+        border-color: rgba(197, 160, 89, 0.4);
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(197, 160, 89, 0.15);
+    }
+
+    .img-zoom { transition: transform 0.7s ease; }
+    .group:hover .img-zoom { transform: scale(1.08); }
+
+    /* Pulse for WhatsApp */
+    @keyframes wa-pulse {
+        0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55); }
+        70% { box-shadow: 0 0 0 18px rgba(37, 211, 102, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+    }
+    .wa-pulse { animation: wa-pulse 2s infinite; }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: var(--brown-deep); }
+    ::-webkit-scrollbar-thumb { background: rgba(197, 160, 89, 0.3); border-radius: 8px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(197, 160, 89, 0.6); }
 }
+
+/* RTL logical property helpers used everywhere via ms-/me-/ps-/pe- */
+html[dir="rtl"] .flip-x { transform: scaleX(-1); }

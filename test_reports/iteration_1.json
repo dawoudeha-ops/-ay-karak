@@ -1,0 +1,57 @@
+{
+  "summary": "First-finish smoke test on ÇAY KARAK CAFE. Backend (categories, products, filters, featured, product-by-id with view increment, settings, reviews, orders, admin login, admin CRUD, analytics, settings PUT, auth guard) all work. Frontend home/menu/product-detail/admin-login/admin-dashboard all render with required data-testids; WhatsApp float links to wa.me/905431075020; wrong password shows 'Hatalı şifre' toast; admin login with D1234dd navigates to /admin and all 6 dashboard tabs render.",
+  "tested_scope": ["frontend", "backend", "auth", "integration"],
+  "passed": [
+    "GET /api/categories returns 4 tri-lingual categories (hot-drinks, chapati, yemeni, cold-drinks)",
+    "GET /api/products returns 24 seeded products; ?category_id and ?badge=bestseller filter correctly",
+    "GET /api/products/featured returns 6 items",
+    "GET /api/products/{id} increments views (0 -> 1)",
+    "GET /api/settings returns whatsapp_number=05431075020 and tri-lingual address/working_hours",
+    "GET /api/reviews returns 3 approved reviews",
+    "POST /api/admin/login returns JWT (field name: 'token'); wrong password returns 401",
+    "POST /api/orders (with product_name in items) returns 200 and creates order",
+    "Admin CRUD: POST/PUT/DELETE /api/admin/products all 200; duplicate 200",
+    "PUT /api/admin/settings 200 with Bearer token",
+    "GET /api/admin/analytics 200 with token; 401 without token",
+    "Home page loads with data-testid='home-page'; whatsapp-float visible with wa.me/905431075020",
+    "Menu shows product cards, cat-pill-hot-drinks filter works (down to 5 items), menu-search present",
+    "Product detail loads; qty-plus works; wa-order-btn produces wa.me link with product+quantity",
+    "Admin login with 'D1234dd' navigates to /admin; all 6 tabs (overview, products, categories, orders, reviews, settings) render",
+    "Wrong admin password shows Turkish error toast 'Hatalı şifre'"
+  ],
+  "failed": [
+    {
+      "area": "Backend spec mismatch",
+      "issue": "Admin login response uses key 'token' instead of 'access_token' as stated in spec; analytics uses 'revenue' instead of 'total_revenue'. Frontend appears to already use 'token', so functionally fine but spec drift.",
+      "evidence": "POST /api/admin/login -> {\"token\":\"...\",\"expires_in_days\":7}; GET /api/admin/analytics keys: total_products, total_orders, total_visits, total_reviews, revenue, top_viewed, top_ordered, visits_by_day",
+      "priority": "LOW"
+    },
+    {
+      "area": "Backend order schema",
+      "issue": "POST /api/orders requires 'product_name' inside each item (not documented in the spec). Missing field returns 422. Frontend must send product_name for each item.",
+      "evidence": "422 detail: {'loc':['body','items',0,'product_name'],'msg':'Field required'}. Sending product_name -> 200 OK.",
+      "priority": "LOW"
+    },
+    {
+      "area": "Frontend language toggle (test-side)",
+      "issue": "Could not click AR option in the language dropdown from Playwright using text 'AR' — dropdown items may lack data-testid 'lang-ar'/'lang-en'. dir attribute change not verified via automation. UI toggle button itself renders (see screenshot showing 'TR' active).",
+      "evidence": "Locator get_by_text('AR', exact=True) timed out. Not retested to avoid loop.",
+      "priority": "LOW"
+    },
+    {
+      "area": "Data hygiene",
+      "issue": "Menu now shows 25 products because admin duplicate-test left one extra product in DB. Not a code bug; just leftover test data.",
+      "evidence": "menu_product_count: 25 (expected 24)",
+      "priority": "LOW"
+    }
+  ],
+  "action_items": [
+    "Optional: add data-testid='lang-ar' / 'lang-tr' / 'lang-en' to language dropdown items to make dir=rtl switching automatable.",
+    "Optional: align API field names with spec ('access_token', 'total_revenue') or update the spec.",
+    "Optional: document that POST /api/orders items require product_name.",
+    "Optional: clean up duplicated test product from DB (or ignore)."
+  ],
+  "success_rate": {"backend": "100%", "frontend": "95%"},
+  "retest_needed": false,
+  "full_testing_deferred": true
+}

@@ -1,0 +1,17 @@
+{
+  "short_name": "ÇAY KARAK",
+  "name": "ÇAY KARAK CAFE",
+  "description": "Luxury Yemeni tea house — Karak, Chapati, and Yemeni dishes",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#0F0A06",
+  "background_color": "#0F0A06",
+  "orientation": "portrait"
+}
