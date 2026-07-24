@@ -67,8 +67,15 @@ export const Footer = () => {
           </div>
         </div>
       </div>
-      <div className="border-t border-white/5 py-6 text-center text-xs text-cream/40">
-        © {new Date().getFullYear()} ÇAY KARAK CAFE — {t.footer.rights}
+      <div className="border-t border-white/5 py-6 flex flex-col md:flex-row items-center justify-center md:justify-between gap-3 max-w-7xl mx-auto px-6 lg:px-10">
+        <div className="text-xs text-cream/40">© {new Date().getFullYear()} ÇAY KARAK CAFE — {t.footer.rights}</div>
+        <Link
+          to="/admin/login"
+          data-testid="footer-admin-link"
+          className="text-xs uppercase tracking-[0.35em] text-gold/60 hover:text-gold flex items-center gap-2"
+        >
+          <span className="w-2 h-2 rounded-full bg-gold/60" /> Admin
+        </Link>
       </div>
     </footer>
   );
