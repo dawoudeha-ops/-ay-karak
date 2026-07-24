@@ -4,17 +4,29 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import {
   LayoutDashboard, Package, Tag, ShoppingBag, MessageSquare, Settings as SettingsIcon,
-  LogOut, Plus, Trash2, Edit, Copy, Save, X
+  LogOut, Plus, Trash2, Edit, Copy, Save, X, QrCode, Palette, Image as ImageIcon,
+  FileSpreadsheet, Shield, Eye, EyeOff, ArrowUp, ArrowDown
 } from "lucide-react";
 import { useApp, API } from "@/context/AppContext";
+import { ImageUpload } from "@/components/site/ImageUpload";
+import QRCodesTab from "@/pages/admin/QRCodesTab";
+import AppearanceTab from "@/pages/admin/AppearanceTab";
+import ImagesTab from "@/pages/admin/ImagesTab";
+import DataSyncTab from "@/pages/admin/DataSyncTab";
+import SecurityTab from "@/pages/admin/SecurityTab";
 
 const TABS = [
   { id: "overview", icon: LayoutDashboard, label: "overview" },
   { id: "products", icon: Package, label: "products" },
   { id: "categories", icon: Tag, label: "categories" },
+  { id: "images", icon: ImageIcon, label: "images", staticLabel: "Images" },
   { id: "orders", icon: ShoppingBag, label: "orders" },
   { id: "reviews", icon: MessageSquare, label: "reviews" },
+  { id: "qr", icon: QrCode, label: "qr", staticLabel: "QR Codes" },
+  { id: "appearance", icon: Palette, label: "appearance", staticLabel: "Appearance" },
+  { id: "sync", icon: FileSpreadsheet, label: "sync", staticLabel: "CSV / Sheets" },
   { id: "settings", icon: SettingsIcon, label: "settings" },
+  { id: "security", icon: Shield, label: "security", staticLabel: "Security" },
 ];
 
 export default function AdminDashboard() {
@@ -40,6 +52,7 @@ export default function AdminDashboard() {
         <div className="flex flex-wrap gap-2 mb-8">
           {TABS.map((tb) => {
             const Icon = tb.icon;
+            const label = tb.staticLabel || t.admin[tb.label];
             return (
               <button
                 key={tb.id}
@@ -47,7 +60,7 @@ export default function AdminDashboard() {
                 onClick={() => setTab(tb.id)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs uppercase tracking-widest ${tab === tb.id ? "bg-gold text-brown-deep" : "border border-white/10 text-cream/70 hover:text-gold"}`}
               >
-                <Icon size={14} /> {t.admin[tb.label]}
+                <Icon size={14} /> {label}
               </button>
             );
           })}
@@ -56,9 +69,14 @@ export default function AdminDashboard() {
         {tab === "overview" && <OverviewTab authHeaders={authHeaders} t={t} />}
         {tab === "products" && <ProductsTab authHeaders={authHeaders} t={t} localName={localName} />}
         {tab === "categories" && <CategoriesTab authHeaders={authHeaders} t={t} localName={localName} />}
+        {tab === "images" && <ImagesTab />}
         {tab === "orders" && <OrdersTab authHeaders={authHeaders} t={t} />}
         {tab === "reviews" && <ReviewsTab authHeaders={authHeaders} t={t} localName={localName} />}
+        {tab === "qr" && <QRCodesTab />}
+        {tab === "appearance" && <AppearanceTab />}
+        {tab === "sync" && <DataSyncTab />}
         {tab === "settings" && <SettingsTab authHeaders={authHeaders} t={t} />}
+        {tab === "security" && <SecurityTab />}
       </div>
     </div>
   );
@@ -168,6 +186,21 @@ function ProductsTab({ authHeaders, t, localName }) {
     reload();
   };
 
+  const toggleAvailable = async (p) => {
+    await axios.put(`${API}/admin/products/${p.id}`, { available: !p.available }, { headers: authHeaders() });
+    reload();
+  };
+
+  const move = async (p, dir) => {
+    const sorted = [...products].sort((a, b) => (a.order || 0) - (b.order || 0));
+    const idx = sorted.findIndex((x) => x.id === p.id);
+    const swap = dir === "up" ? idx - 1 : idx + 1;
+    if (swap < 0 || swap >= sorted.length) return;
+    [sorted[idx], sorted[swap]] = [sorted[swap], sorted[idx]];
+    await axios.post(`${API}/admin/products/reorder`, { ids: sorted.map((x) => x.id) }, { headers: authHeaders() });
+    reload();
+  };
+
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
@@ -201,6 +234,11 @@ function ProductsTab({ authHeaders, t, localName }) {
                 </td>
                 <td className="p-3 text-end">
                   <div className="inline-flex gap-2">
+                    <button data-testid={`up-${p.id}`} onClick={() => move(p, "up")} className="p-2 text-cream/70 hover:text-gold" title="Move up"><ArrowUp size={14} /></button>
+                    <button data-testid={`down-${p.id}`} onClick={() => move(p, "down")} className="p-2 text-cream/70 hover:text-gold" title="Move down"><ArrowDown size={14} /></button>
+                    <button data-testid={`toggle-${p.id}`} onClick={() => toggleAvailable(p)} className="p-2 text-cream/70 hover:text-gold" title={p.available ? "Hide" : "Show"}>
+                      {p.available ? <Eye size={14} /> : <EyeOff size={14} />}
+                    </button>
                     <button data-testid={`edit-${p.id}`} onClick={() => setEditing(p)} className="p-2 text-cream/70 hover:text-gold"><Edit size={14} /></button>
                     <button data-testid={`dup-${p.id}`} onClick={() => duplicate(p)} className="p-2 text-cream/70 hover:text-gold"><Copy size={14} /></button>
                     <button data-testid={`del-${p.id}`} onClick={() => del(p)} className="p-2 text-cream/70 hover:text-red-400"><Trash2 size={14} /></button>
@@ -251,7 +289,9 @@ function ProductsTab({ authHeaders, t, localName }) {
               </div>
               <div>
                 <label className="text-xs uppercase tracking-widest text-gold">{t.admin.image}</label>
-                <input value={editing.image} onChange={(e) => setEditing({ ...editing, image: e.target.value, gallery: [e.target.value] })} className="mt-1 w-full bg-brown-deep border border-white/10 rounded-lg px-3 py-2 text-cream" />
+                <div className="mt-2">
+                  <ImageUpload value={editing.image} onChange={(url) => setEditing({ ...editing, image: url, gallery: [url] })} testId="product-image-upload" />
+                </div>
               </div>
               <div>
                 <label className="text-xs uppercase tracking-widest text-gold">{t.admin.badges}</label>
@@ -332,7 +372,12 @@ function CategoriesTab({ authHeaders, t, localName }) {
               {["en", "tr", "ar"].map((l) => (
                 <input key={l} placeholder={`Name (${l})`} value={editing.name[l] || ""} onChange={(e) => setEditing({ ...editing, name: { ...editing.name, [l]: e.target.value } })} className="w-full bg-brown-deep border border-white/10 rounded-lg px-3 py-2 text-cream" />
               ))}
-              <input placeholder="Image URL" value={editing.image} onChange={(e) => setEditing({ ...editing, image: e.target.value })} className="w-full bg-brown-deep border border-white/10 rounded-lg px-3 py-2 text-cream" />
+              <div>
+                <label className="text-xs uppercase tracking-widest text-gold">Image</label>
+                <div className="mt-2">
+                  <ImageUpload value={editing.image} onChange={(url) => setEditing({ ...editing, image: url })} testId="cat-image-upload" />
+                </div>
+              </div>
             </div>
             <div className="mt-6 flex gap-3 justify-end">
               <button onClick={() => setEditing(null)} className="btn-ghost-gold">{t.admin.cancel}</button>
@@ -421,44 +466,74 @@ function SettingsTab({ authHeaders, t }) {
   };
   const setField = (k, v) => setS({ ...s, [k]: v });
   const setTx = (k, l, v) => setS({ ...s, [k]: { ...(s[k] || {}), [l]: v } });
+
+  const fields = [
+    { key: "restaurant_name", label: "Restaurant Name" },
+    { key: "whatsapp_number", label: "WhatsApp Number" },
+    { key: "phone", label: "Phone" },
+    { key: "email", label: "Email" },
+    { key: "instagram", label: "Instagram URL" },
+    { key: "facebook", label: "Facebook URL" },
+    { key: "twitter", label: "Twitter/X URL" },
+    { key: "tiktok", label: "TikTok URL" },
+    { key: "youtube", label: "YouTube URL" },
+    { key: "google_maps_url", label: "Google Maps Embed URL" },
+    { key: "copyright", label: "Copyright" },
+  ];
+
+  const seoFields = [
+    { key: "seo_title", label: "SEO Title" },
+    { key: "seo_description", label: "Meta Description" },
+    { key: "seo_keywords", label: "Meta Keywords" },
+  ];
+
   return (
-    <div className="glass rounded-2xl p-6 space-y-4">
-      <div className="grid md:grid-cols-2 gap-4">
-        <div>
-          <label className="text-xs uppercase tracking-widest text-gold">Restaurant Name</label>
-          <input value={s.restaurant_name || ""} onChange={(e) => setField("restaurant_name", e.target.value)} className="mt-1 w-full bg-brown-deep border border-white/10 rounded-lg px-3 py-2 text-cream" />
-        </div>
-        <div>
-          <label className="text-xs uppercase tracking-widest text-gold">WhatsApp</label>
-          <input value={s.whatsapp_number || ""} onChange={(e) => setField("whatsapp_number", e.target.value)} className="mt-1 w-full bg-brown-deep border border-white/10 rounded-lg px-3 py-2 text-cream" />
-        </div>
-        <div>
-          <label className="text-xs uppercase tracking-widest text-gold">Phone</label>
-          <input value={s.phone || ""} onChange={(e) => setField("phone", e.target.value)} className="mt-1 w-full bg-brown-deep border border-white/10 rounded-lg px-3 py-2 text-cream" />
-        </div>
-        <div>
-          <label className="text-xs uppercase tracking-widest text-gold">Email</label>
-          <input value={s.email || ""} onChange={(e) => setField("email", e.target.value)} className="mt-1 w-full bg-brown-deep border border-white/10 rounded-lg px-3 py-2 text-cream" />
-        </div>
-        <div>
-          <label className="text-xs uppercase tracking-widest text-gold">Instagram</label>
-          <input value={s.instagram || ""} onChange={(e) => setField("instagram", e.target.value)} className="mt-1 w-full bg-brown-deep border border-white/10 rounded-lg px-3 py-2 text-cream" />
-        </div>
-        <div>
-          <label className="text-xs uppercase tracking-widest text-gold">Hero Image URL</label>
-          <input value={s.hero_image || ""} onChange={(e) => setField("hero_image", e.target.value)} className="mt-1 w-full bg-brown-deep border border-white/10 rounded-lg px-3 py-2 text-cream" />
+    <div className="glass rounded-2xl p-6 space-y-6">
+      <div>
+        <div className="text-xs uppercase tracking-widest text-gold mb-3">General</div>
+        <div className="grid md:grid-cols-2 gap-4">
+          {fields.map((f) => (
+            <div key={f.key}>
+              <label className="text-xs uppercase tracking-widest text-cream/50">{f.label}</label>
+              <input data-testid={`set-${f.key}`} value={s[f.key] || ""} onChange={(e) => setField(f.key, e.target.value)} className="mt-1 w-full bg-brown-deep border border-white/10 rounded-lg px-3 py-2 text-cream" />
+            </div>
+          ))}
         </div>
       </div>
-      {["address", "working_hours", "about"].map((f) => (
+
+      <div>
+        <div className="text-xs uppercase tracking-widest text-gold mb-3">Branding · Images</div>
+        <div className="grid md:grid-cols-3 gap-4">
+          <ImageUpload value={s.logo} onChange={(u) => setField("logo", u)} label="Logo" testId="upload-logo" />
+          <ImageUpload value={s.hero_image} onChange={(u) => setField("hero_image", u)} label="Hero Image" testId="upload-hero" />
+          <ImageUpload value={s.background_image} onChange={(u) => setField("background_image", u)} label="Background" testId="upload-bg" />
+        </div>
+      </div>
+
+      {["address", "working_hours", "about", "footer_note"].map((f) => (
         <div key={f}>
-          <label className="text-xs uppercase tracking-widest text-gold">{f}</label>
-          <div className="grid grid-cols-3 gap-2 mt-1">
+          <label className="text-xs uppercase tracking-widest text-gold">{f.replace("_", " ")} (EN / TR / AR)</label>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-1">
             {["en", "tr", "ar"].map((l) => (
-              <input key={l} placeholder={l} value={s[f]?.[l] || ""} onChange={(e) => setTx(f, l, e.target.value)} className="bg-brown-deep border border-white/10 rounded-lg px-3 py-2 text-cream" />
+              <textarea data-testid={`set-${f}-${l}`} key={l} placeholder={l} rows={2} value={s[f]?.[l] || ""} onChange={(e) => setTx(f, l, e.target.value)} className="bg-brown-deep border border-white/10 rounded-lg px-3 py-2 text-cream" />
             ))}
           </div>
         </div>
       ))}
+
+      <div>
+        <div className="text-xs uppercase tracking-widest text-gold mb-3">SEO</div>
+        <div className="space-y-3">
+          {seoFields.map((f) => (
+            <div key={f.key}>
+              <label className="text-[10px] uppercase tracking-widest text-cream/50">{f.label}</label>
+              <input data-testid={`set-${f.key}`} value={s[f.key] || ""} onChange={(e) => setField(f.key, e.target.value)} className="mt-1 w-full bg-brown-deep border border-white/10 rounded-lg px-3 py-2 text-cream" />
+            </div>
+          ))}
+          <ImageUpload value={s.seo_og_image} onChange={(u) => setField("seo_og_image", u)} label="OG Share Image" testId="upload-og" />
+        </div>
+      </div>
+
       <button data-testid="save-settings" onClick={save} className="btn-gold"><Save size={16} /> {t.admin.save}</button>
     </div>
   );

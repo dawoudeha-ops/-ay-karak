@@ -1,0 +1,80 @@
+{
+  "summary": "Iteration-2 admin extensions tested (backend + frontend). 10/12 backend tests PASS. All 11 admin tabs render and every requested data-testid is present in the UI (QR, Appearance, Settings, Sync, Security, Images, Products edit modal). Two backend bugs found: GET /api/settings misses new extended fields on already-seeded DB, and POST /api/admin/change-password validates 'current' against env-only, breaking the change-then-change-back flow.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "POST /api/admin/change-password",
+        "issue": "Endpoint validates `current` against ADMIN_PASSWORD env var (line 474 in server.py: `if current != ADMIN_PASSWORD`) instead of the effective active password (which admin_login correctly reads from db.settings 'admin_auth' with env fallback). Consequence: after first successful change, the DB stores the new password (login works with new), but a second change (e.g., revert) with current=<new password> is rejected with 401 because the endpoint only compares against the env var. This makes password rotation a one-way trap unless the operator remembers the original env value. RCA: use the same lookup logic as admin_login for `expected` before comparing to `current`.",
+        "priority": "HIGH"
+      },
+      {
+        "endpoint": "GET /api/settings",
+        "issue": "Returns the stored settings document as-is, so DBs seeded with an older Settings model (as in the current environment) are missing all newly added fields: color_primary, color_primary_hover, color_background, color_surface, color_text, font_display, font_body, seo_title, seo_description, seo_keywords, seo_og_image, tiktok, youtube, footer_note, copyright, background_image. RCA: merge default Settings() values on top of the raw doc before returning (e.g. `{**Settings().model_dump(), **doc}`), or migrate existing document on startup. Currently the frontend Appearance/Settings tabs will not receive these fields until an admin explicitly PUT-s them.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_admin_v2.py",
+    "/app/test_reports/pytest/iteration_2.xml"
+  ],
+  "passed_backend_tests": [
+    "POST /api/admin/upload without auth -> 401",
+    "POST /api/admin/upload with PNG returns {id,url:'/api/images/<id>'}",
+    "GET /api/images/{id} returns exact bytes with image/* content-type",
+    "GET /api/admin/images lists uploaded (with url field)",
+    "DELETE /api/admin/images/{id} removes; subsequent GET returns 404",
+    "POST /api/admin/products/reorder with {ids:[...]} sets order = index",
+    "POST /api/admin/products/bulk-visibility hides & restores products",
+    "GET /api/admin/export/products.csv (auth-guarded, correct headers)",
+    "GET /api/admin/export/orders.csv returns CSV",
+    "POST /api/admin/import/products.csv updates existing products (verified via GET)",
+    "PUT /api/admin/settings persists color_primary & seo_title",
+    "POST /api/admin/change-password rejects short new pw (400) and wrong current (401)"
+  ],
+  "failed_backend_tests": [
+    "TestSettings.test_get_settings_has_extended_fields (missing extended fields in GET /api/settings)",
+    "TestPassword.test_change_and_revert_password (401 when reverting - see bug above)"
+  ],
+  "frontend_verified": [
+    "11 tabs all render: overview, products, categories, images, orders, reviews, qr, appearance, sync, settings, security",
+    "QR tab: qr-png-caykarak-site button visible; QR SVGs render",
+    "Appearance tab: appearance-color_primary, font-display, font-body all visible",
+    "Settings tab: set-facebook, set-tiktok, set-youtube, set-seo_title, set-copyright, upload-logo, upload-hero, upload-bg all visible",
+    "Sync tab: export-products, import-products, export-orders all visible",
+    "Security tab: pw-current, pw-new, pw-confirm, pw-save all visible",
+    "Products tab: 24 up-*/down-*/toggle-* buttons present",
+    "Product edit modal: product-image-upload widget visible",
+    "Images tab: file input drop-zone present"
+  ],
+  "action_items": [
+    "FIX HIGH: /api/admin/change-password must compare `current` against the effective active password (DB override with env fallback), same lookup as admin_login. Otherwise post-change revert/rotation is impossible.",
+    "FIX HIGH: /api/settings should return defaults merged with stored doc so new fields (color_primary, font_display, seo_title, tiktok, facebook, youtube, copyright, footer_note, background_image, seo_og_image, etc.) are always present. Alternatively, upsert missing keys on startup migration.",
+    "OPTIONAL: startup migration to add missing Settings fields to existing 'settings' doc so the Appearance/SEO/Extended-Social tabs load pre-populated for already-deployed instances."
+  ],
+  "critical_code_review_comments": [
+    "server.py change_password (line 474) hard-codes env comparison; inconsistent with admin_login lookup pattern.",
+    "server.py get_settings (line 538-546) does not merge model defaults; existing DB documents will silently drop newly added fields on the response.",
+    "server.py is 790 lines and mixes models, routes, seed, and utilities. Consider splitting (models.py, routes/*.py, seed.py) once >800 lines.",
+    "CORS allow_origins from env is fine, but allow_credentials=True combined with a '*' fallback is unsafe for browsers. Prefer explicit origins in prod."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_admin_v2.py (new)"
+  ],
+  "success_rate": {"backend": "83%", "frontend": "100%"},
+  "test_credentials": "Admin password: D1234dd (restored to this value at end of run; verified via /api/admin/login).",
+  "seed_data_creation": "None persisted. Test image uploaded is deleted at end of test. CSV import round-tripped to original name.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Two backend bugs open (change-password uses env-only, /api/settings missing extended fields on pre-existing docs). All frontend data-testids for iteration 2 are wired correctly. After fixes, rerun /app/backend/tests/test_admin_v2.py — expected 12/12 pass. Admin password left as 'D1234dd' both in env and DB.",
+  "rca_of_the_issues": {
+    "change_password": "endpoint compares to ADMIN_PASSWORD constant loaded once at import; must instead read db.settings 'admin_auth' first (mirroring admin_login) so the currently-active password is used as the source of truth.",
+    "settings_missing_fields": "Mongo document was inserted by an older Settings model. GET simply returns the raw doc, so newly added Pydantic defaults are absent. Fix by merging Settings().model_dump() with the stored doc, or by migrating the document on startup."
+  }
+}

@@ -21,10 +21,33 @@ export function AppProvider({ children }) {
   }, [lang, t.dir]);
 
   useEffect(() => {
-    axios.get(`${API}/settings`).then((r) => setSettings(r.data)).catch(() => {});
+    axios.get(`${API}/settings`).then((r) => {
+      setSettings(r.data);
+      applyTheme(r.data);
+    }).catch(() => {});
     axios.post(`${API}/track/visit`, { page: window.location.pathname, language: lang }).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const applyTheme = (s) => {
+    if (!s) return;
+    const r = document.documentElement.style;
+    if (s.color_primary) r.setProperty("--gold", s.color_primary);
+    if (s.color_primary_hover) r.setProperty("--gold-bright", s.color_primary_hover);
+    if (s.color_background) r.setProperty("--brown-deep", s.color_background);
+    if (s.color_surface) r.setProperty("--brown", s.color_surface);
+    if (s.color_text) r.setProperty("--cream", s.color_text);
+    // SEO
+    if (s.seo_title) document.title = s.seo_title;
+    const setMeta = (name, content) => {
+      if (!content) return;
+      let m = document.querySelector(`meta[name="${name}"]`);
+      if (!m) { m = document.createElement("meta"); m.setAttribute("name", name); document.head.appendChild(m); }
+      m.setAttribute("content", content);
+    };
+    setMeta("description", s.seo_description);
+    setMeta("keywords", s.seo_keywords);
+  };
 
   const localName = useCallback((obj) => {
     if (!obj) return "";

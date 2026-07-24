@@ -1,10 +1,13 @@
 """ÇAY KARAK CAFE - FastAPI Backend"""
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, Header, Query
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, Header, Query, UploadFile, File
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
+import io
+import csv
+import base64
 import logging
 import uuid
 import jwt
@@ -122,6 +125,7 @@ class Settings(BaseModel):
     restaurant_name: str = "ÇAY KARAK CAFE"
     logo: str = ""
     hero_image: str = ""
+    background_image: str = ""
     whatsapp_number: str = WHATSAPP_NUMBER
     phone: str = ""
     email: str = ""
@@ -132,7 +136,24 @@ class Settings(BaseModel):
     facebook: str = ""
     twitter: str = ""
     tiktok: str = ""
+    youtube: str = ""
     about: Translation = Field(default_factory=Translation)
+    # Appearance
+    color_primary: str = "#C5A059"
+    color_primary_hover: str = "#D4AF37"
+    color_background: str = "#0F0A06"
+    color_surface: str = "#1A120B"
+    color_text: str = "#FDFBF7"
+    font_display: str = "Cormorant Garamond"
+    font_body: str = "Montserrat"
+    # SEO
+    seo_title: str = "ÇAY KARAK CAFE — Luxury Yemeni Tea House"
+    seo_description: str = "Premium Karak tea, chapati, and authentic Yemeni dishes."
+    seo_keywords: str = "karak, cafe, yemeni, chapati, istanbul, tea"
+    seo_og_image: str = ""
+    # Footer / meta
+    footer_note: Translation = Field(default_factory=Translation)
+    copyright: str = ""
     updated_at: str = Field(default_factory=now_iso)
 
 
@@ -300,6 +321,165 @@ async def duplicate_product(pid: str, _: str = Depends(require_admin)):
     return await clean(doc)
 
 
+@api_router.post("/admin/products/reorder")
+async def reorder_products(data: Dict[str, Any], _: str = Depends(require_admin)):
+    """data = {"ids": ["id1", "id2", ...]} — assigns order based on index"""
+    for i, pid in enumerate(data.get("ids", [])):
+        await db.products.update_one({"id": pid}, {"$set": {"order": i}})
+    return {"ok": True}
+
+
+@api_router.post("/admin/products/bulk-delete")
+async def bulk_delete_products(data: Dict[str, Any], _: str = Depends(require_admin)):
+    ids = data.get("ids", [])
+    await db.products.delete_many({"id": {"$in": ids}})
+    return {"ok": True, "deleted": len(ids)}
+
+
+@api_router.post("/admin/products/bulk-visibility")
+async def bulk_visibility(data: Dict[str, Any], _: str = Depends(require_admin)):
+    ids = data.get("ids", [])
+    available = data.get("available", True)
+    await db.products.update_many({"id": {"$in": ids}}, {"$set": {"available": available}})
+    return {"ok": True, "updated": len(ids)}
+
+
+# ---------------------------------------------------------------------------
+# Image upload (stored in Mongo, served via /api/images/{id})
+# ---------------------------------------------------------------------------
+@api_router.post("/admin/upload")
+async def upload_image(file: UploadFile = File(...), _: str = Depends(require_admin)):
+    content = await file.read()
+    if len(content) > 8 * 1024 * 1024:
+        raise HTTPException(413, "Image too large (max 8MB)")
+    img_id = new_id()
+    ext = (file.filename or "").split(".")[-1].lower() or "jpg"
+    doc = {
+        "id": img_id,
+        "filename": file.filename,
+        "content_type": file.content_type or f"image/{ext}",
+        "data": base64.b64encode(content).decode("ascii"),
+        "size": len(content),
+        "created_at": now_iso(),
+    }
+    await db.images.insert_one(doc)
+    return {"id": img_id, "url": f"/api/images/{img_id}", "size": len(content)}
+
+
+@api_router.get("/images/{img_id}")
+async def get_image(img_id: str):
+    doc = await db.images.find_one({"id": img_id}, {"_id": 0})
+    if not doc:
+        raise HTTPException(404, "Image not found")
+    data = base64.b64decode(doc["data"])
+    return Response(
+        content=data,
+        media_type=doc.get("content_type", "image/jpeg"),
+        headers={"Cache-Control": "public, max-age=31536000, immutable"},
+    )
+
+
+@api_router.get("/admin/images")
+async def list_images(_: str = Depends(require_admin)):
+    docs = await db.images.find({}, {"_id": 0, "data": 0}).sort("created_at", -1).to_list(500)
+    for d in docs:
+        d["url"] = f"/api/images/{d['id']}"
+    return docs
+
+
+@api_router.delete("/admin/images/{img_id}")
+async def delete_image(img_id: str, _: str = Depends(require_admin)):
+    await db.images.delete_one({"id": img_id})
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------------------
+# CSV export / import (Google Sheets fallback)
+# ---------------------------------------------------------------------------
+@api_router.get("/admin/export/products.csv")
+async def export_products_csv(_: str = Depends(require_admin)):
+    products = await db.products.find({}, {"_id": 0}).to_list(1000)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["id", "category_id", "name_en", "name_tr", "name_ar",
+                "description_en", "description_tr", "description_ar",
+                "price", "currency", "image", "badges", "available", "order"])
+    for p in products:
+        n = p.get("name", {})
+        d = p.get("description", {})
+        w.writerow([
+            p.get("id"), p.get("category_id"),
+            n.get("en", ""), n.get("tr", ""), n.get("ar", ""),
+            d.get("en", ""), d.get("tr", ""), d.get("ar", ""),
+            p.get("price", 0), p.get("currency", "TRY"), p.get("image", ""),
+            "|".join(p.get("badges", [])), p.get("available", True), p.get("order", 0),
+        ])
+    return Response(content=buf.getvalue(), media_type="text/csv",
+                    headers={"Content-Disposition": "attachment; filename=products.csv"})
+
+
+@api_router.post("/admin/import/products.csv")
+async def import_products_csv(file: UploadFile = File(...), _: str = Depends(require_admin)):
+    content = (await file.read()).decode("utf-8")
+    reader = csv.DictReader(io.StringIO(content))
+    updated = 0
+    created = 0
+    for row in reader:
+        pid = row.get("id") or new_id()
+        doc = {
+            "id": pid,
+            "category_id": row.get("category_id", ""),
+            "name": {"en": row.get("name_en", ""), "tr": row.get("name_tr", ""), "ar": row.get("name_ar", "")},
+            "description": {"en": row.get("description_en", ""), "tr": row.get("description_tr", ""), "ar": row.get("description_ar", "")},
+            "price": float(row.get("price", 0) or 0),
+            "currency": row.get("currency", "TRY"),
+            "image": row.get("image", ""),
+            "badges": [b for b in (row.get("badges", "").split("|")) if b],
+            "available": row.get("available", "True").lower() in ("true", "1", "yes"),
+            "order": int(row.get("order", 0) or 0),
+        }
+        existing = await db.products.find_one({"id": pid})
+        if existing:
+            await db.products.update_one({"id": pid}, {"$set": doc})
+            updated += 1
+        else:
+            doc["created_at"] = now_iso()
+            doc["gallery"] = [doc["image"]] if doc["image"] else []
+            await db.products.insert_one(doc)
+            created += 1
+    return {"ok": True, "updated": updated, "created": created}
+
+
+@api_router.get("/admin/export/orders.csv")
+async def export_orders_csv(_: str = Depends(require_admin)):
+    orders = await db.orders.find({}, {"_id": 0}).sort("created_at", -1).to_list(5000)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["id", "created_at", "items", "total", "notes", "status", "customer_name", "customer_phone"])
+    for o in orders:
+        items_str = "; ".join([f"{i.get('product_name')} x{i.get('quantity')}" for i in o.get("items", [])])
+        w.writerow([o.get("id"), o.get("created_at"), items_str, o.get("total"),
+                    o.get("notes"), o.get("status"), o.get("customer_name"), o.get("customer_phone")])
+    return Response(content=buf.getvalue(), media_type="text/csv",
+                    headers={"Content-Disposition": "attachment; filename=orders.csv"})
+
+
+# ---------------------------------------------------------------------------
+# Admin password change
+# ---------------------------------------------------------------------------
+@api_router.post("/admin/change-password")
+async def change_password(data: Dict[str, Any], _: str = Depends(require_admin)):
+    current = data.get("current", "")
+    new = data.get("new", "")
+    if current != ADMIN_PASSWORD:
+        raise HTTPException(401, "Current password wrong")
+    if not new or len(new) < 4:
+        raise HTTPException(400, "New password too short")
+    # Store in DB (overrides env for future logins)
+    await db.settings.update_one({"id": "admin_auth"}, {"$set": {"id": "admin_auth", "password": new}}, upsert=True)
+    return {"ok": True}
+
+
 # ---------------------------------------------------------------------------
 # Orders (log WhatsApp orders)
 # ---------------------------------------------------------------------------
@@ -432,7 +612,10 @@ async def analytics(_: str = Depends(require_admin)):
 # ---------------------------------------------------------------------------
 @api_router.post("/admin/login")
 async def admin_login(req: LoginRequest):
-    if req.password != ADMIN_PASSWORD:
+    # Check DB-stored password first, fallback to env
+    stored = await db.settings.find_one({"id": "admin_auth"}, {"_id": 0})
+    expected = (stored or {}).get("password") or ADMIN_PASSWORD
+    if req.password != expected:
         raise HTTPException(status_code=401, detail="Invalid password")
     return {"token": create_token("admin"), "expires_in_days": 7}
 
